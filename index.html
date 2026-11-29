@@ -30,7 +30,7 @@
         <div class="eyebrow"><span></span> LA PUBLICITÉ DEVIENT COLLABORATIVE</div>
         <h1>Votre audience<br> a de la <em>valeur.</em></h1>
         <p class="hero-lead">AfriReach connecte les marques, les créateurs et les participants pour transformer les campagnes publicitaires en opportunités transparentes.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#espace-membre">Rejoindre la préinscription <span>→</span></a><a class="btn btn-quiet" href="#fonctionnement">Découvrir le concept</a></div>
+        <div class="hero-actions"><a class="btn btn-primary" href="#espace-membre">Créer un compte <span>→</span></a><a class="btn btn-quiet" href="#fonctionnement">Découvrir le concept</a></div>
         <div class="trust-row"><span class="avatar-stack"><i>A</i><i>K</i><i>+</i></span><span>Un réseau ouvert aux talents africains</span></div>
       </div>
       <div class="hero-visual">
@@ -82,6 +82,37 @@
     </section>
 
 
+  <section class="member-section" id="espace-membre">
+    <div class="section-wrap member-layout">
+      <div class="member-intro">
+        <div class="eyebrow">VOTRE ESPACE AFRIREACH</div>
+        <h2>Connectez-vous.<br><em>Passez à l'action.</em></h2>
+        <p>Créez un compte participant ou créateur. Les comptes annonceurs seront activés après vérification. Les campagnes et paiements réels ne seront ouverts qu'après validation de la plateforme.</p>
+        <div class="member-points"><span>✓ Inscription sécurisée</span><span>✓ Profil indépendant</span><span>✓ Campagnes vérifiées</span></div>
+      </div>
+      <div class="member-card" id="authCard">
+        <div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="signup">Créer un compte</button><button type="button" class="auth-tab" data-mode="signin">Connexion</button></div>
+        <form id="authForm">
+          <div id="signupFields">
+            <label for="authName">Nom complet</label><input id="authName" name="display_name" minlength="2" maxlength="90" autocomplete="name" placeholder="Votre nom" required>
+            <label for="authRole">Type de compte</label><select id="authRole" name="account_type"><option value="participant">Participant</option><option value="creator">Créateur de contenu</option></select>
+            <label for="authCountry">Pays</label><select id="authCountry" name="country"><option value="Togo">Togo</option><option value="Bénin">Bénin</option><option value="Côte d'Ivoire">Côte d'Ivoire</option><option value="Burkina Faso">Burkina Faso</option><option value="Autre">Autre</option></select>
+            <label class="check-line legal-check"><input id="authAge" type="checkbox" required> Je confirme avoir au moins 18 ans.</label>
+            <label class="check-line legal-check"><input id="authLegal" type="checkbox" required> J'accepte les <a href="./conditions.html" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="./confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</label>
+          </div>
+          <label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="vous@exemple.com" required>
+          <label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="8 caractères minimum" required>
+          <button class="btn btn-primary btn-full" id="authSubmit" type="submit">Créer mon compte <span>→</span></button>
+          <p class="auth-message" id="authMessage" role="status" aria-live="polite">Créez votre compte ou connectez-vous à votre espace.</p>
+          <button class="mini-button secondary" id="resendConfirmation" type="button" hidden>Renvoyer l'e-mail de confirmation</button>
+        </form>
+      </div>
+      <div class="member-dashboard" id="memberDashboard" hidden>
+        <div class="dashboard-head"><div><small>ESPACE PERSONNEL</small><h3 id="welcomeTitle">Bienvenue</h3><span id="profileRole" class="role-chip"></span></div><button id="signOutBtn" class="btn btn-quiet" type="button">Déconnexion</button></div>
+        <div id="dashboardContent"></div><p class="auth-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
   <footer><div class="section-wrap footer-inner"><a class="brand footer-brand" href="#accueil"><span class="brand-mark">A</span><span>Afri<span>Reach</span></span></a><span>© <span id="year"></span> AfriReach. Projet en préparation.</span><div><a href="#fonctionnement">Fonctionnement</a><a href="#paiements">Paiements</a><a href="./conditions.html">Conditions</a><a href="./confidentialite.html">Confidentialité</a><a href="#espace-membre">Contact</a></div></div><div class="section-wrap footer-legal">AfriReach est un projet indépendant en phase de préparation. Les noms et marques de réseaux sociaux cités le cas échéant appartiennent à leurs propriétaires respectifs.</div></footer>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./app.js"></script>
