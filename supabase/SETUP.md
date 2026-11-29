@@ -2,60 +2,59 @@
 
 Ce guide concerne exclusivement le projet Supabase AfriReach (jdzseeodhdzbqvvubtnw). Ne jamais exécuter ces commandes dans une base AQUI NET HUB.
 
-## État de la base
-Le projet Supabase AfriReach est créé dans la région eu-west-1. Le schéma est appliqué et vérifié :
+## Infrastructure vérifiée
+- Projet Supabase dédié, région eu-west-1.
 - 8 tables métier et de paramétrage, avec RLS activé.
 - Création automatique du profil après inscription.
 - Rôles publics limités à participant et creator ; rôle annonceur attribué après vérification.
-- Bucket privé afriareach-proofs pour les preuves de missions et frais (5 Mo max, JPEG/PNG/WEBP/PDF).
-- Paramètres administrateur pour les coordonnées de réception des frais et le support.
-- Soumission de preuve de frais par annonceur et validation par administrateur.
+- Bucket privé afriareach-proofs pour les preuves (5 Mo max, JPEG/PNG/WEBP/PDF).
+- Soumission de preuve de frais et validation par administrateur.
+- Preuves privées pour les missions et transferts annonceur-participant ; confirmation ou contestation par le participant.
 - Protections des transitions de campagnes, candidatures et paiements.
-- Preuves privées pour frais de service, missions et transferts annonceur-participant ; le participant peut consulter la preuve puis confirmer ou contester le paiement.
 - Journal d'audit des changements administrateur.
-- Contrôle de sécurité Supabase : aucune anomalie signalée.
-- Les index encore « inutilisés » sont normaux sur une base neuve sans trafic.
 
-## Configuration frontend
-Le site utilise uniquement :
-- URL : https://jdzseeodhdzbqvvubtnw.supabase.co
-- Clé publishable : sb_publishable_Rl-SRvW-5gH5T61xuGLg1w_lwD6qRxd
+## Site et authentification
+- Site public : https://kobonaaquilas-alt.github.io/africa-rewards/
+- Déploiement : GitHub Pages avec GitHub Actions.
+- URL Supabase : https://jdzseeodhdzbqvvubtnw.supabase.co
+- Site URL et Redirect URLs Supabase Auth : configurés sur l'URL publique ci-dessus.
+- Le compte administrateur initial est confirmé et son rôle est présent dans public.platform_admins.
 
-Cette clé publishable est conçue pour être utilisée dans le navigateur. Aucune clé service_role ou clé secrète ne doit être ajoutée au frontend ou à Git.
+Le frontend utilise une clé publishable conçue pour le navigateur. Ne jamais placer de clé service_role, de secret ou de mot de passe dans le frontend ou dans Git.
 
-## Documents légaux et inscription
-Les pages conditions.html et confidentialite.html sont des versions de travail, à faire vérifier et compléter avant ouverture publique. L'inscription impose l'acceptation des deux documents et une confirmation d'âge minimum de 18 ans. Les versions acceptées et horodatages sont conservés dans le profil.
+## Paramètres administrateur actuellement enregistrés
+- Réception des frais : +228 92244653 (TMoney) et +228 98393862 (Flooz).
+- Opérateurs affichés : TMoney / Flooz.
+- WhatsApp support : +228 92244653.
+- E-mail support : kobonamarc@gmail.com.
+- Instruction : envoyer les frais au numéro correspondant à l'opérateur, puis joindre la preuve de paiement.
 
-## Première ouverture du compte administrateur
-1. Publier le site AfriReach et définir son URL officielle.
-2. Dans Supabase > Authentication > URL Configuration, définir cette URL comme Site URL et l'ajouter aux Redirect URLs.
-3. Créer un compte AfriReach via l'écran « Mon espace » (un compte participant ou créateur), avec une adresse e-mail valide. Confirmer l'adresse si Supabase l'exige.
-4. Dans Supabase > Authentication > Users, copier l'UUID du compte.
-5. Dans le SQL Editor du projet AfriReach uniquement, exécuter :
+Ces coordonnées permettent un processus manuel avec preuve et validation administrative ; elles ne signifient pas qu'une API ou une intégration de paiement TMoney/Flooz est active.
 
-    insert into public.platform_admins (user_id)
-    values ('UUID_DU_COMPTE_ADMIN');
+## Rôles
+- Les rôles publics sont participant et creator.
+- Le rôle annonceur doit être attribué après vérification du porteur de campagne par l'administration.
+- L'accès administrateur est géré dans public.platform_admins, jamais depuis des métadonnées modifiables par le navigateur.
 
-Le rôle admin n'est jamais attribué depuis le navigateur ni depuis les métadonnées modifiables du profil. Après cette étape, connectez-vous à l'espace membre pour configurer les coordonnées de réception des frais et les contacts support.
-
-## Attribution du rôle annonceur
-Après vérification de l'entreprise ou du porteur de campagne, l'administrateur peut cliquer sur « Activer annonceur » dans la section Comptes annonceurs de son espace. La commande SQL reste disponible en secours :
+Après vérification d'un annonceur, l'administrateur peut utiliser « Activer annonceur » dans la section Comptes annonceurs. En secours :
 
     update public.profiles
     set account_type = 'advertiser', updated_at = now()
     where id = 'UUID_DU_COMPTE_ANNONCEUR';
 
 ## Règles financières du pilote
-- Frais de service AfriReach : 10 % du budget des récompenses, arrondis au XOF supérieur, avec un minimum de 100 XOF, calculés côté base de données.
-- Les frais de service sont payés à AfriReach et vérifiés par l'administration avant toute activation.
-- Les récompenses sont transférées directement par l'annonceur au participant ; AfriReach ne conserve pas ces fonds.
-- Les coordonnées de réception des frais AfriReach restent à saisir par le premier administrateur dans son espace. Aucun paiement de frais ne doit être demandé tant que ces coordonnées officielles ne sont pas ajoutées.
-- Flooz, TMoney, cartes et banques restent inactifs.
+- Frais de service : 10 % du budget des récompenses, arrondis au XOF supérieur, minimum 100 XOF, calculés côté base.
+- Les frais de service sont réglés manuellement avec preuve ; l'administration doit vérifier le paiement avant toute activation.
+- Les récompenses sont transférées directement par l'annonceur au participant. AfriReach ne conserve pas les fonds des récompenses.
+- Aucun paiement automatisé n'est intégré.
 
-## Contrôles avant lancement commercial
-- Tester avec plusieurs comptes indépendants (participant, créateur, annonceur et admin).
-- Tester l'inscription et la confirmation e-mail sur le domaine réellement publié.
-- Tester les permissions RLS, l'upload privé, la lecture des preuves par les parties autorisées, les transitions d'état et la confirmation/contestation des paiements.
-- Ajouter les coordonnées officielles de paiement des frais de service et le support.
-- Définir les conditions d'utilisation, la politique de confidentialité, la modération et les procédures de litige.
-- Vérifier les obligations réglementaires et fiscales applicables localement avant d'accepter des campagnes réelles.
+## Documents légaux et lancement
+Les pages conditions.html et confidentialite.html sont des versions de travail. Elles doivent être complétées et vérifiées avant toute ouverture commerciale. L'inscription exige leur acceptation et la confirmation de l'âge minimum de 18 ans.
+
+Avant toute campagne réelle :
+1. Faire vérifier les conditions, la politique de confidentialité et les obligations réglementaires/fiscales applicables.
+2. Définir les règles de modération, les critères d'annonceurs, les preuves acceptées et les procédures de litige.
+3. Tester avec des comptes distincts participant, créateur, annonceur et administrateur.
+4. Tester les permissions RLS, les téléversements privés, l'accès aux preuves et toutes les transitions de statut.
+5. Vérifier que chaque mission respecte les règles des plateformes tierces : aucune incitation artificielle aux vues, likes, commentaires, abonnements ou abonnés.
+6. N'accepter aucun fonds et ne pas lancer de campagnes commerciales tant que ces contrôles ne sont pas terminés.
