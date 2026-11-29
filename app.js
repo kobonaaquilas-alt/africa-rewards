@@ -45,6 +45,7 @@ function setAuthMode(mode) {
   $("authAge").required = mode === "signup";
   $("authPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("authSubmit").innerHTML = mode === "signup" ? 'Créer mon compte <span>→</span>' : 'Me connecter <span>→</span>';
+  $("resendConfirmation")?.setAttribute("hidden", "");
   showMessage("authMessage", mode === "signup"
     ? "Créez votre compte participant ou créateur."
     : "Connectez-vous à votre espace AfriReach.");
@@ -64,7 +65,7 @@ async function handleAuth(event) {
     if (authMode === "signup") {
       const {data, error} = await db.auth.signUp({
         email, password,
-        options: {emailRedirectTo: window.location.origin, data: {
+        options: {emailRedirectTo: new URL("./", window.location.href).toString(), data: {
           display_name: String(form.get("display_name") || "").trim(),
           account_type: form.get("account_type") === "creator" ? "creator" : "participant",
           legal_acceptance: $("authLegal").checked,
@@ -87,13 +88,36 @@ async function handleAuth(event) {
       await loadMemberArea();
     }
   } catch (error) {
-    showMessage("authMessage", error.message || "Une erreur est survenue.", true);
+    const message = error.message || "Une erreur est survenue.";
+    if (/email not confirmed/i.test(message)) $("resendConfirmation")?.removeAttribute("hidden");
+    showMessage("authMessage", /email not confirmed/i.test(message)
+      ? "Votre adresse e-mail n'est pas encore confirmée. Consultez votre boîte mail ou demandez un nouvel e-mail."
+      : message, true);
   } finally {
     button.disabled = false;
     button.innerHTML = authMode === "signup" ? 'Créer mon compte <span>→</span>' : 'Me connecter <span>→</span>';
   }
 }
 $("authForm")?.addEventListener("submit", handleAuth);
+$("resendConfirmation")?.addEventListener("click", async () => {
+  const email = $("authEmail").value.trim().toLowerCase();
+  if (!email) return showMessage("authMessage", "Saisissez d'abord votre adresse e-mail.", true);
+  const button = $("resendConfirmation");
+  button.disabled = true;
+  try {
+    const {error} = await db.auth.resend({
+      type: "signup",
+      email,
+      options: {emailRedirectTo: new URL("./", window.location.href).toString()}
+    });
+    if (error) throw error;
+    showMessage("authMessage", "Nouvel e-mail envoyé. Vérifiez aussi vos courriers indésirables.");
+  } catch (error) {
+    showMessage("authMessage", error.message || "Impossible de renvoyer l'e-mail.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
 
 async function loadMemberArea() {
   if (!db) return;
