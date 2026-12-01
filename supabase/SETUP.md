@@ -70,3 +70,10 @@ Avant toute campagne réelle :
 - Le paramètre `commercial_launch_enabled` est à `false` par défaut.
 - Tant qu'il reste désactivé, la base refuse le passage d'une campagne en paiement, examen commercial ou activation ; l'insertion d'une preuve de frais est également bloquée.
 - Ce verrou doit rester fermé jusqu'à validation juridique, conformité des données personnelles, sécurité et règles des plateformes. Il ne doit pas être activé depuis le navigateur.
+
+## Protection des données et transferts internationaux
+- Le stockage Supabase est situé en Europe de l'Ouest, donc hors du Togo.
+- La loi togolaise n° 2019-014, articles 6, 10 et 28 à 30, doit être examinée avec l'IPDCP : formalité de déclaration applicable, identité du responsable, finalités, durées de conservation, sous-traitant et transfert vers pays tiers.
+- Contact officiel IPDCP : contact@ipdcp.tg ; (+228) 22 25 13 34 / 70 36 33 33.
+- Les pages juridiques restent des projets : identité juridique/adresse de l'exploitant et durées de conservation sont encore à compléter.
+- La protection Supabase contre les mots de passe compromis est signalée comme désactivée. Cette fonctionnalité est réservée aux offres Pro et supérieures ; ne pas souscrire de forfait uniquement pour le pilote. Utiliser des mots de passe longs et uniques et protéger le compte administrateur par MFA.
