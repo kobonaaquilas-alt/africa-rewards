@@ -1,4 +1,4 @@
-const CACHE="afriareach-shell-v22";
+const CACHE="afriareach-shell-v23";
 const BASE=new URL(".",self.registration.scope);
 const ASSETS=["","index.html","styles.css","simple.css","app.js","manifest.webmanifest","icon.svg","conditions.html","confidentialite.html"].map(path=>new URL(path,BASE).toString());
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
