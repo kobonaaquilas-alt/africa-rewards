@@ -29,3 +29,6 @@ body{background:#f7f8fc;color:var(--ar-ink)}
 .simple-footer .section-wrap{display:flex;gap:22px;align-items:center}
 .simple-footer a{color:#64748b;text-decoration:none}
 @media(max-width:700px){.simple-hero{padding:55px 20px}.simple-shortcuts{display:grid;grid-template-columns:1fr}.simple-shortcuts a{justify-content:space-between}.member-layout{grid-template-columns:1fr;gap:22px}.member-intro{text-align:left}.member-intro p{margin-left:0}.member-points{justify-items:start}.simple-footer .section-wrap{flex-wrap:wrap}.simple-footer .section-wrap span{width:100%}}
+
+/* Accès direct : un seul panneau utile, sans texte d'introduction superflu. */
+.member-intro{display:none!important}.member-layout{display:flex!important;justify-content:center!important;max-width:760px!important}.member-card,.member-dashboard{width:100%;max-width:680px}.member-section{padding-top:42px;padding-bottom:48px}
