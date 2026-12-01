@@ -65,3 +65,8 @@ Avant toute campagne réelle :
 - Le participant dispose désormais d'un historique des paiements et des actions de confirmation/contestation dans son espace.
 - Vérification Supabase : RLS activé sur les tables métier ; bucket de preuves privé ; aucune Edge Function de paiement automatisé n'est déployée.
 - Alerte restante : la protection des mots de passe compromis est désactivée dans Supabase Auth. L'activer dans les paramètres Auth avant toute ouverture commerciale.
+
+## Verrouillage du mode pilote
+- Le paramètre `commercial_launch_enabled` est à `false` par défaut.
+- Tant qu'il reste désactivé, la base refuse le passage d'une campagne en paiement, examen commercial ou activation ; l'insertion d'une preuve de frais est également bloquée.
+- Ce verrou doit rester fermé jusqu'à validation juridique, conformité des données personnelles, sécurité et règles des plateformes. Il ne doit pas être activé depuis le navigateur.
