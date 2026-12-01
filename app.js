@@ -3,7 +3,8 @@ const SUPABASE_URL = "https://jdzseeodhdzbqvvubtnw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Rl-SRvW-5gH5T61xuGLg1w_lwD6qRxd";
 const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-document.getElementById("year").textContent = new Date().getFullYear();
+const yearNode = document.getElementById("year");
+if (yearNode) yearNode.textContent = new Date().getFullYear();
 
 const $ = id => document.getElementById(id);
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
