@@ -439,11 +439,12 @@ async function renderAdminDashboard(root) {
   ]);
   root.innerHTML =
     '<div class="member-summary"><b>Administration AfriReach</b><span>Modération et vérification</span></div>' +
-    '<p class="empty-state">Mode pilote actif : aucune campagne commerciale ni aucun paiement de frais ne peut être lancé avant validation juridique et sécurité.</p>' +
+    '<p class="empty-state">Inscriptions ouvertes · Paiement manuel par TMoney/Flooz avec preuve et validation. Carte bancaire et autres options : bientôt disponibles.</p>' +
     '<form id="settingsForm" class="campaign-form"><h4>Coordonnées de paiement et de support</h4>' +
     '<label>Numéro de réception des frais<input name="fee_payment_phone" value="' + escapeHtml(settings?.fee_payment_phone || "") + '" placeholder="Numéro officiel AfriReach"></label>' +
     '<label>Opérateur<input name="fee_payment_operator" value="' + escapeHtml(settings?.fee_payment_operator || "") + '" placeholder="Flooz, TMoney, banque…"></label>' +
     '<label>Instructions de paiement<textarea name="fee_instructions" placeholder="Nom du bénéficiaire et consignes">' + escapeHtml(settings?.fee_instructions || "") + '</textarea></label>' +
+    '<p class="empty-state">Moyens actifs : TMoney et Flooz par transfert direct. Moyens inactifs : carte bancaire, Wave et autres intégrations — activation ultérieure.</p>' +
     '<label>E-mail support<input name="support_email" type="email" value="' + escapeHtml(settings?.support_email || "") + '" placeholder="support@exemple.com"></label>' +
     '<label>Téléphone support<input name="support_phone" value="' + escapeHtml(settings?.support_phone || "") + '" placeholder="Contact support"></label>' +
     '<button class="mini-button" type="submit">Enregistrer les coordonnées</button></form>' +
