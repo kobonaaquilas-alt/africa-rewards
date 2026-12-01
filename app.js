@@ -273,7 +273,8 @@ async function renderAdvertiserDashboard(root) {
     '<label>Titre<input name="title" required minlength="5" maxlength="120" placeholder="Ex. Découverte d\'un nouveau service"></label>' +
     '<label>Description<textarea name="description" required minlength="20" maxlength="3000" placeholder="Décrivez la mission, les critères et les preuves attendues"></textarea></label>' +
     '<div class="form-row"><label>Type<select name="campaign_type"><option value="ad_discovery">Découverte publicitaire</option><option value="survey">Sondage</option><option value="product_test">Test produit</option><option value="creator_collaboration">Collaboration créateur</option></select></label>' +
-    '<label>Pays<input name="country" value="' + escapeHtml(currentProfile.country || "Togo") + '" required></label></div>' +
+    '<label>Canal<select name="channel" required><option value="AfriReach">AfriReach</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="YouTube">YouTube</option><option value="WhatsApp">WhatsApp</option><option value="Other">Autre</option></select></label></div>' +
+    '<label>Pays<input name="country" value="' + escapeHtml(currentProfile.country || "Togo") + '" required></label>' +
     '<label>Objectif<input name="objective" required maxlength="500" placeholder="Résultat recherché"></label>' +
     '<div class="form-row"><label>Récompense / participant (XOF)<input name="participant_reward" type="number" min="1" step="1" required></label><label>Nombre de places<input name="participant_slots" type="number" min="1" max="100000" step="1" required></label></div>' +
     '<label class="check-line"><input name="rules_acknowledged" type="checkbox" required> Je confirme que cette campagne ne manipule pas artificiellement les statistiques des réseaux sociaux.</label>' +
@@ -328,6 +329,7 @@ async function createCampaign(event) {
     title:String(form.get("title")).trim(),
     description:String(form.get("description")).trim(),
     campaign_type:form.get("campaign_type"),
+    channel:form.get("channel"),
     objective:String(form.get("objective")).trim(),
     country:String(form.get("country")).trim(),
     participant_reward:Number(form.get("participant_reward")),
