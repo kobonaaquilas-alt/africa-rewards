@@ -257,17 +257,18 @@ async function updatePayout(id, changes) {
 async function renderAdvertiserDashboard(root) {
   const [{data:campaigns,error},{data:settings},{data:feePayments}] = await Promise.all([
     db.from("campaigns").select("*").eq("advertiser_id",currentUser.id).order("created_at",{ascending:false}),
-    db.from("platform_settings").select("fee_payment_phone,fee_payment_operator,fee_instructions").eq("id",true).maybeSingle(),
+    db.from("platform_settings").select("fee_payment_phone,fee_payment_operator,fee_instructions,commercial_launch_enabled").eq("id",true).maybeSingle(),
     db.from("platform_fee_payments").select("campaign_id,status,created_at").eq("advertiser_id",currentUser.id).order("created_at",{ascending:false})
   ]);
   const feeStatus = new Map();
   (feePayments || []).forEach(f => { if (!feeStatus.has(f.campaign_id)) feeStatus.set(f.campaign_id,f.status); });
   const campaignHtml = (campaigns || []).map(c => {
     let action = '<button class="mini-button secondary" data-view-apps="' + c.id + '">Voir les candidatures</button>';
-    if (c.status === "draft") action += '<button class="mini-button" data-start-fee="' + c.id + '">Continuer</button>';
+    if (c.status === "draft") action += settings?.commercial_launch_enabled ? '<button class="mini-button" data-start-fee="' + c.id + '">Continuer</button>' : '<span class="status-pill">Phase pilote · lancement suspendu</span>';
     if (c.status === "pending_fee_payment") {
       const status = feeStatus.get(c.id);
-      if (status === "submitted") action += '<span class="status-pill">Vérification en cours</span>';
+      if (!settings?.commercial_launch_enabled) action += '<span class="status-pill">Paiements suspendus pendant la phase pilote</span>';
+      else if (status === "submitted") action += '<span class="status-pill">Vérification en cours</span>';
       else if (settings?.fee_payment_phone) {
         action += '<div class="fee-payment-box"><b>Étape suivante : frais de service</b>' +
           '<p>' + escapeHtml(settings.fee_payment_operator || "Transfert mobile") + ' : <strong>' + escapeHtml(settings.fee_payment_phone) + '</strong></p>' +
@@ -433,6 +434,7 @@ async function renderAdminDashboard(root) {
   ]);
   root.innerHTML =
     '<div class="member-summary"><b>Administration AfriReach</b><span>Modération et vérification</span></div>' +
+    '<p class="empty-state">Mode pilote actif : aucune campagne commerciale ni aucun paiement de frais ne peut être lancé avant validation juridique et sécurité.</p>' +
     '<form id="settingsForm" class="campaign-form"><h4>Coordonnées de paiement et de support</h4>' +
     '<label>Numéro de réception des frais<input name="fee_payment_phone" value="' + escapeHtml(settings?.fee_payment_phone || "") + '" placeholder="Numéro officiel AfriReach"></label>' +
     '<label>Opérateur<input name="fee_payment_operator" value="' + escapeHtml(settings?.fee_payment_operator || "") + '" placeholder="Flooz, TMoney, banque…"></label>' +
