@@ -132,3 +132,5 @@ body{margin:0;background:#071525;color:#f7f9fc;font-family:"DM Sans",sans-serif}
  .hero-footnote{margin-top:23px;font-size:8px;letter-spacing:1.3px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+.role-pilot-notice{max-width:620px;margin:14px auto 0!important;padding:10px 14px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(255,255,255,.045);color:#c8d4e2!important;font-size:12px!important;line-height:1.6;text-align:center}
