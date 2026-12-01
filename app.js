@@ -200,7 +200,7 @@ async function renderParticipantDashboard(root) {
   ]);
   const campaigns = (allCampaigns || []).filter(c => isCreator
     ? c.campaign_type === "creator_collaboration"
-    : c.campaign_type !== "creator_collaboration");
+    : true);
   const applied = new Set((applications || []).map(a => a.campaign_id));
   const campaignHtml = campaigns.map(c =>
     '<article class="member-item"><div><h4>' + escapeHtml(c.title) +
@@ -208,7 +208,7 @@ async function renderParticipantDashboard(root) {
     ' · Récompense : ' + money(c.participant_reward) + '</small></div>' +
     '<button class="mini-button" data-apply="' + c.id + '"' +
     (applied.has(c.id) ? ' disabled' : '') + '>' +
-    (applied.has(c.id) ? 'Déjà inscrit' : 'Voir / participer') + '</button></article>'
+    (applied.has(c.id) ? 'Demande envoyée' : (c.campaign_type === "creator_collaboration" ? 'Demander une collaboration' : 'Voir / participer')) + '</button></article>'
   ).join("");
   const applicationHtml = (applications || []).map(a => {
     const action = a.status === "accepted"
@@ -217,8 +217,8 @@ async function renderParticipantDashboard(root) {
     return '<article class="member-item compact"><div><b>Ma candidature</b></div>' + action + '</article>';
   }).join("");
   root.innerHTML =
-    '<div class="member-summary"><b>' + (isCreator ? 'Collaborations disponibles' : 'Missions disponibles') + '</b><span>' + campaigns.length + '</span></div>' +
-    '<div class="member-list">' + (campaignError ? '<p class="empty-state">Impossible de charger les missions.</p>' : campaignHtml || '<p class="empty-state">Aucune mission disponible pour le moment.</p>') + '</div>' +
+    '<div class="member-summary"><b>' + (isCreator ? 'Collaborations disponibles' : 'Missions et collaborations disponibles') + '</b><span>' + campaigns.length + '</span></div>' +
+    '<div class="member-list">' + (campaignError ? '<p class="empty-state">Impossible de charger les opportunités.</p>' : campaignHtml || '<p class="empty-state">Aucune opportunité disponible pour le moment.</p>') + '</div>' +
     (applicationHtml ? '<h4 class="subheading">Mes activités</h4><div class="member-list">' + applicationHtml + '</div>' : '') +
     '<h4 class="subheading">Mes paiements</h4><div id="myPayouts" class="member-list"><p class="empty-state">Chargement des paiements…</p></div>';
 
