@@ -66,10 +66,9 @@ Avant toute campagne réelle :
 - Vérification Supabase : RLS activé sur les tables métier ; bucket de preuves privé ; aucune Edge Function de paiement automatisé n'est déployée.
 - Alerte restante : la protection des mots de passe compromis est désactivée dans Supabase Auth. L'activer dans les paramètres Auth avant toute ouverture commerciale.
 
-## Verrouillage du mode pilote
-- Le paramètre `commercial_launch_enabled` est à `false` par défaut.
-- Tant qu'il reste désactivé, la base refuse le passage d'une campagne en paiement, examen commercial ou activation ; l'insertion d'une preuve de frais est également bloquée.
-- Ce verrou doit rester fermé jusqu'à validation juridique, conformité des données personnelles, sécurité et règles des plateformes. Il ne doit pas être activé depuis le navigateur.
+## Paramètres d'ouverture
+- `commercial_launch_enabled` et `signups_enabled` sont actuellement activés pour permettre l'inscription et le flux de campagnes manuelles.
+- Les campagnes suivent un circuit de paiement manuel par transfert et capture de preuve, avec validation par l'administration avant activation.
 
 ## Protection des données et transferts internationaux
 - Le stockage Supabase est situé en Europe de l'Ouest, donc hors du Togo.
@@ -78,7 +77,5 @@ Avant toute campagne réelle :
 - Les pages juridiques restent des projets : identité juridique/adresse de l'exploitant et durées de conservation sont encore à compléter.
 - La protection Supabase contre les mots de passe compromis est signalée comme désactivée. Cette fonctionnalité est réservée aux offres Pro et supérieures ; ne pas souscrire de forfait uniquement pour le pilote. Utiliser des mots de passe longs et uniques et protéger le compte administrateur par MFA.
 
-## Suspension temporaire des inscriptions
-- `signups_enabled=false` par défaut ; le trigger de création de profil refuse aussi les inscriptions directes via l'API Supabase.
-- Le site public indique que les inscriptions sont suspendues ; les comptes existants peuvent toujours se connecter.
-- Ne passer `signups_enabled` à `true` qu'après confirmation écrite des formalités applicables par l'IPDCP.
+## Inscriptions
+- `signups_enabled=true` : l'inscription publique est ouverte. Les conditions d'âge et d'acceptation des documents restent exigées.
