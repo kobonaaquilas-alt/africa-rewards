@@ -10,6 +10,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 const money = value => new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0}).format(Number(value || 0)) + " XOF";
+const SIGNUPS_OPEN = false;
 let authMode = "signin";
 let currentUser = null;
 let currentProfile = null;
@@ -23,6 +24,7 @@ function showMessage(id, message, error = false) {
 }
 
 function setAuthMode(mode) {
+  if (mode === "signup" && !SIGNUPS_OPEN) mode = "signin";
   authMode = mode;
   $("signupFields").hidden = mode !== "signup";
   $("authName").required = mode === "signup";
@@ -37,7 +39,9 @@ function setAuthMode(mode) {
     : "Connexion";
   $("authSwitch").innerHTML = mode === "signup"
     ? 'Vous avez déjà un compte ? <button type="button" data-auth-switch="signin">Se connecter</button>'
-    : 'Vous n’avez pas encore de compte ? <button type="button" data-auth-switch="roles">Choisir un profil</button>';
+    : SIGNUPS_OPEN
+      ? 'Vous n’avez pas encore de compte ? <button type="button" data-auth-switch="roles">Choisir un profil</button>'
+      : 'Les nouvelles inscriptions sont temporairement suspendues.';
   $("resendConfirmation")?.setAttribute("hidden", "");
   showMessage("authMessage", mode === "signup"
     ? "Renseignez vos informations pour créer votre compte."
@@ -49,7 +53,8 @@ function roleLabel(role) {
 document.querySelectorAll("[data-role-choice]").forEach(button => button.addEventListener("click", () => {
   $("authRole").value = button.dataset.roleChoice;
   $("espace-membre").hidden = false;
-  setAuthMode("signup");
+  setAuthMode(SIGNUPS_OPEN ? "signup" : "signin");
+  if (!SIGNUPS_OPEN) showMessage("authMessage", "Les inscriptions sont suspendues pendant la validation des formalités. Les membres existants peuvent se connecter.");
   $("espace-membre").scrollIntoView({behavior:"smooth",block:"start"});
 }));
 $("backToRoles")?.addEventListener("click", () => {
@@ -515,7 +520,7 @@ $("signOutBtn")?.addEventListener("click", async () => {
   $("memberDashboard").hidden = true;
   $("espace-membre").hidden = true;
   $("authCard").hidden = false;
-  setAuthMode("signup");
+  setAuthMode(SIGNUPS_OPEN ? "signup" : "signin");
   document.querySelector(".role-home")?.scrollIntoView({behavior:"smooth",block:"start"});
   showMessage("authMessage","Vous êtes déconnecté.");
 });
