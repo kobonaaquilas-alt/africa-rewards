@@ -88,12 +88,16 @@ async function handleAuth(event) {
         }}
       });
       if (error) throw error;
+      const requestedRole = String(form.get("account_type") || "participant");
       if (data.session) {
         showMessage("authMessage", "Compte créé. Ouverture de votre espace…");
         await loadMemberArea();
+        if (requestedRole === "advertiser") showMessage("dashboardMessage", "Votre demande annonceur est enregistrée. L'accès annonceur sera activé après vérification.");
       } else {
         setAuthMode("signin");
-        showMessage("authMessage", "Compte créé. Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.");
+        showMessage("authMessage", requestedRole === "advertiser"
+          ? "Compte créé. Confirmez votre e-mail ; votre demande annonceur sera ensuite vérifiée par l'administration."
+          : "Compte créé. Vérifiez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.");
       }
     } else {
       const {error} = await db.auth.signInWithPassword({email, password});
@@ -144,7 +148,7 @@ async function loadMemberArea() {
     return;
   }
   $("espace-membre").hidden = false;
-  const {data:profile, error} = await db.from("profiles").select("id,display_name,country,account_type").eq("id", user.id).single();
+  const {data:profile, error} = await db.from("profiles").select("id,display_name,country,account_type,requested_account_type").eq("id", user.id).single();
   if (error) {
     showMessage("dashboardMessage", "Profil introuvable. Contactez le support AfriReach.", true);
     $("authCard").hidden = false;
@@ -155,7 +159,7 @@ async function loadMemberArea() {
   $("authCard").hidden = true;
   $("memberDashboard").hidden = false;
   $("welcomeTitle").textContent = "Bonjour, " + profile.display_name;
-  $("profileRole").textContent = profile.account_type === "creator" ? "Créateur" : profile.account_type === "advertiser" ? "Annonceur" : "Participant";
+  $("profileRole").textContent = profile.account_type === "creator" ? "Créateur" : profile.account_type === "advertiser" ? "Annonceur" : profile.requested_account_type === "advertiser" ? "Demande annonceur en attente" : "Participant";
   await renderDashboard();
 }
 
