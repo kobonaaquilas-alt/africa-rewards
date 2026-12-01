@@ -34,10 +34,10 @@
 <div class="member-intro">
 <div class="eyebrow">CONNEXION</div>
 <h2>Votre compte.<br><em>Vos activités.</em></h2>
-<p>Choisissez simplement votre profil à l'inscription. Si vous avez déjà un compte, connectez-vous.</p>
+<p>Les inscriptions sont temporairement suspendues pendant les vérifications réglementaires. Les membres existants peuvent se connecter.</p>
 </div>
 <div class="member-card" id="authCard">
-<div class="auth-form-heading"><button type="button" id="backToRoles" class="text-back">← Retour aux profils</button><h3 id="selectedRoleTitle">Créer mon compte</h3></div>
+<div class="auth-form-heading"><button type="button" id="backToRoles" class="text-back">← Retour aux profils</button><h3 id="selectedRoleTitle">Connexion</h3></div>
 <form id="authForm">
 <div id="signupFields" hidden>
 <label for="authName">Nom complet</label><input id="authName" name="display_name" minlength="2" maxlength="90" autocomplete="name" placeholder="Votre nom">
@@ -48,8 +48,8 @@
 </div>
 <label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="vous@exemple.com" required>
 <label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 caractères minimum" required>
-<button class="btn btn-primary btn-full" id="authSubmit" type="submit">Créer mon compte <span>→</span></button>
-<p class="auth-switch" id="authSwitch">Vous avez déjà un compte ? <button type="button" id="switchToSignin">Se connecter</button></p>
+<button class="btn btn-primary btn-full" id="authSubmit" type="submit">Me connecter <span>→</span></button>
+<p class="auth-switch" id="authSwitch">Les nouvelles inscriptions sont temporairement suspendues.</p>
 <p class="auth-message" id="authMessage" role="status" aria-live="polite">Connectez-vous à votre espace AfriReach.</p>
 <button class="mini-button secondary" id="resendConfirmation" type="button" hidden>Renvoyer l'e-mail de confirmation</button>
 </form>
