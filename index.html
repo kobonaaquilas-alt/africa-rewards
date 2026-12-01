@@ -13,19 +13,21 @@
 <body>
 <header class="site-header simple-header">
 <a class="brand" href="#accueil"><span class="brand-mark">A</span><span>Afri<span>Reach</span></span></a>
-<nav id="mainNav"><a href="#espace-membre">Mon espace</a><a href="./conditions.html">Conditions</a></nav>
-<button class="menu-toggle" id="menuToggle" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
 </header>
 <main id="accueil">
-<section class="simple-hero">
+<section class="simple-hero role-home">
 <div class="simple-hero-inner">
-<div class="eyebrow">VOTRE ESPACE AFRIREACH</div>
-<h1>Accédez directement<br><em>à vos activités.</em></h1>
-<p>Connectez-vous et accédez directement à votre espace.</p>
-<div class="simple-shortcuts"><a href="#espace-membre">Accéder à mon espace <span>→</span></a></div>
+<div class="eyebrow">AFRIREACH</div>
+<h1>Que souhaitez-vous<br><em>faire aujourd'hui ?</em></h1>
+<p>Choisissez votre espace pour commencer.</p>
+<div class="role-choices">
+<button type="button" class="role-choice" data-role-choice="advertiser"><span class="role-icon">↗</span><strong>Annonceur</strong><small>Je veux lancer une campagne</small></button>
+<button type="button" class="role-choice" data-role-choice="creator"><span class="role-icon">✦</span><strong>Créateur</strong><small>Je veux des collaborations</small></button>
+<button type="button" class="role-choice" data-role-choice="participant"><span class="role-icon">✓</span><strong>Participant</strong><small>Je veux participer aux missions</small></button>
+</div>
 </div>
 </section>
-<section class="member-section" id="espace-membre">
+<section class="member-section" id="espace-membre" hidden>
 <div class="section-wrap member-layout">
 <div class="member-intro">
 <div class="eyebrow">CONNEXION</div>
@@ -33,18 +35,19 @@
 <p>Choisissez simplement votre profil à l'inscription. Si vous avez déjà un compte, connectez-vous.</p>
 </div>
 <div class="member-card" id="authCard">
-<div class="auth-tabs"><button type="button" class="auth-tab active" data-mode="signin">Connexion</button><button type="button" class="auth-tab" data-mode="signup">Inscription</button></div>
+<div class="auth-form-heading"><button type="button" id="backToRoles" class="text-back">← Changer de profil</button><h3 id="selectedRoleTitle">Créer mon compte</h3></div>
 <form id="authForm">
 <div id="signupFields" hidden>
 <label for="authName">Nom complet</label><input id="authName" name="display_name" minlength="2" maxlength="90" autocomplete="name" placeholder="Votre nom">
-<label for="authRole">Profil</label><select id="authRole" name="account_type"><option value="participant">Participant</option><option value="creator">Créateur</option></select>
+<input id="authRole" name="account_type" type="hidden" value="participant">
 <label for="authCountry">Pays</label><select id="authCountry" name="country"><option value="Togo">Togo</option><option value="Bénin">Bénin</option><option value="Côte d'Ivoire">Côte d'Ivoire</option><option value="Burkina Faso">Burkina Faso</option><option value="Autre">Autre</option></select>
 <label class="check-line legal-check"><input id="authAge" type="checkbox"> J'ai au moins 18 ans.</label>
 <label class="check-line legal-check"><input id="authLegal" type="checkbox"> J'accepte les <a href="./conditions.html" target="_blank" rel="noopener">conditions</a> et la <a href="./confidentialite.html" target="_blank" rel="noopener">confidentialité</a>.</label>
 </div>
 <label for="authEmail">Adresse e-mail</label><input id="authEmail" name="email" type="email" autocomplete="email" maxlength="254" placeholder="vous@exemple.com" required>
 <label for="authPassword">Mot de passe</label><input id="authPassword" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="8 caractères minimum" required>
-<button class="btn btn-primary btn-full" id="authSubmit" type="submit">Me connecter <span>→</span></button>
+<button class="btn btn-primary btn-full" id="authSubmit" type="submit">Créer mon compte <span>→</span></button>
+<p class="auth-switch" id="authSwitch">Vous avez déjà un compte ? <button type="button" id="switchToSignin">Se connecter</button></p>
 <p class="auth-message" id="authMessage" role="status" aria-live="polite">Connectez-vous à votre espace AfriReach.</p>
 <button class="mini-button secondary" id="resendConfirmation" type="button" hidden>Renvoyer l'e-mail de confirmation</button>
 </form>
@@ -56,6 +59,6 @@
 </div>
 </section>
 </main>
-<footer class="simple-footer"><div class="section-wrap"><span>© <span id="year"></span> AfriReach</span><a href="./conditions.html">Conditions</a><a href="./confidentialite.html">Confidentialité</a></div></footer>
+<footer class="simple-footer"><div class="section-wrap"><span>© <span id="year"></span> AfriReach</span></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./app.js"></script>
 </body></html>
