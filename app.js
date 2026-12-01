@@ -138,10 +138,12 @@ async function loadMemberArea() {
   const {data:{user}} = await db.auth.getUser();
   currentUser = user;
   if (!user) {
+    $("espace-membre").hidden = true;
     $("authCard").hidden = false;
     $("memberDashboard").hidden = true;
     return;
   }
+  $("espace-membre").hidden = false;
   const {data:profile, error} = await db.from("profiles").select("id,display_name,country,account_type").eq("id", user.id).single();
   if (error) {
     showMessage("dashboardMessage", "Profil introuvable. Contactez le support AfriReach.", true);
@@ -502,8 +504,10 @@ $("signOutBtn")?.addEventListener("click", async () => {
   currentUser = null;
   currentProfile = null;
   $("memberDashboard").hidden = true;
+  $("espace-membre").hidden = true;
   $("authCard").hidden = false;
-  setAuthMode("signin");
+  setAuthMode("signup");
+  document.querySelector(".role-home")?.scrollIntoView({behavior:"smooth",block:"start"});
   showMessage("authMessage","Vous êtes déconnecté.");
 });
 
@@ -515,6 +519,7 @@ if (db) {
       currentProfile = null;
       if ($("memberDashboard")) $("memberDashboard").hidden = true;
       if ($("authCard")) $("authCard").hidden = false;
+      if ($("espace-membre")) $("espace-membre").hidden = true;
     }
   });
   loadMemberArea().catch(error => showMessage("authMessage",error.message,true));
