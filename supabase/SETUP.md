@@ -77,3 +77,8 @@ Avant toute campagne réelle :
 - Contact officiel IPDCP : contact@ipdcp.tg ; (+228) 22 25 13 34 / 70 36 33 33.
 - Les pages juridiques restent des projets : identité juridique/adresse de l'exploitant et durées de conservation sont encore à compléter.
 - La protection Supabase contre les mots de passe compromis est signalée comme désactivée. Cette fonctionnalité est réservée aux offres Pro et supérieures ; ne pas souscrire de forfait uniquement pour le pilote. Utiliser des mots de passe longs et uniques et protéger le compte administrateur par MFA.
+
+## Suspension temporaire des inscriptions
+- `signups_enabled=false` par défaut ; le trigger de création de profil refuse aussi les inscriptions directes via l'API Supabase.
+- Le site public indique que les inscriptions sont suspendues ; les comptes existants peuvent toujours se connecter.
+- Ne passer `signups_enabled` à `true` qu'après confirmation écrite des formalités applicables par l'IPDCP.
