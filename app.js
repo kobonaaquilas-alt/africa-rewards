@@ -195,9 +195,12 @@ async function renderParticipantDashboard(root) {
   root.innerHTML =
     '<div class="member-summary"><b>' + (isCreator ? 'Collaborations disponibles' : 'Missions disponibles') + '</b><span>' + campaigns.length + '</span></div>' +
     '<div class="member-list">' + (campaignError ? '<p class="empty-state">Impossible de charger les missions.</p>' : campaignHtml || '<p class="empty-state">Aucune mission disponible pour le moment.</p>') + '</div>' +
-    (applicationHtml ? '<h4 class="subheading">Mes activités</h4><div class="member-list">' + applicationHtml + '</div>' : '');
+    (applicationHtml ? '<h4 class="subheading">Mes activités</h4><div class="member-list">' + applicationHtml + '</div>' : '') +
+    '<h4 class="subheading">Mes paiements</h4><div id="myPayouts" class="member-list"><p class="empty-state">Chargement des paiements…</p></div>';
+
   root.querySelectorAll("[data-apply]").forEach(button => button.addEventListener("click", () => applyToCampaign(button.dataset.apply, button)));
   root.querySelectorAll("[data-proof]").forEach(input => input.addEventListener("change", () => uploadApplicationProof(input.dataset.proof, input.files?.[0])));
+  await loadParticipantPayouts();
 }
 async function applyToCampaign(campaignId, button) {
   button.disabled = true;
@@ -422,7 +425,7 @@ async function renderAdminDashboard(root) {
     db.from("campaigns").select("*").order("created_at",{ascending:false}).limit(50),
     db.from("platform_fee_payments").select("*").order("created_at",{ascending:false}).limit(50),
     db.from("platform_settings").select("*").eq("id",true).maybeSingle(),
-    db.from("profiles").select("id,display_name,country,account_type,created_at").order("created_at",{ascending:false}).limit(100)
+    db.from("profiles").select("id,display_name,country,account_type,requested_account_type,created_at").order("created_at",{ascending:false}).limit(100)
   ]);
   root.innerHTML =
     '<div class="member-summary"><b>Administration AfriReach</b><span>Modération et vérification</span></div>' +
@@ -435,7 +438,7 @@ async function renderAdminDashboard(root) {
     '<button class="mini-button" type="submit">Enregistrer les coordonnées</button></form>' +
     '<h4 class="subheading">Comptes annonceurs</h4><div class="member-list">' +
     ((profiles || []).map(p => '<article class="member-item compact"><div><b>' + escapeHtml(p.display_name) + '</b><small>' +
-      escapeHtml(p.country) + ' · ' + escapeHtml(p.account_type) + ' · ' + escapeHtml(p.id.slice(0,8)) +
+      escapeHtml(p.country) + ' · ' + escapeHtml(p.account_type) + (p.requested_account_type === "advertiser" && p.account_type !== "advertiser" ? ' · Demande annonceur' : '') + ' · ' + escapeHtml(p.id.slice(0,8)) +
       '</small></div>' + (p.account_type === "advertiser" ? '<span class="status-pill">Annonceur actif</span>' :
       '<button class="mini-button" data-assign-advertiser="' + p.id + '">Activer annonceur</button>') + '</article>').join("") ||
       '<p class="empty-state">Aucun compte.</p>') + '</div>' +
