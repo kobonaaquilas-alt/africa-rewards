@@ -10,7 +10,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 const money = value => new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0}).format(Number(value || 0)) + " XOF";
-const SIGNUPS_OPEN = false;
+const SIGNUPS_OPEN = true;
 let authMode = "signin";
 let currentUser = null;
 let currentProfile = null;
@@ -41,7 +41,7 @@ function setAuthMode(mode) {
     ? 'Vous avez déjà un compte ? <button type="button" data-auth-switch="signin">Se connecter</button>'
     : SIGNUPS_OPEN
       ? 'Vous n’avez pas encore de compte ? <button type="button" data-auth-switch="roles">Choisir un profil</button>'
-      : 'Les nouvelles inscriptions sont temporairement suspendues.';
+      : 'Créez votre compte pour rejoindre AfriReach.';
   $("resendConfirmation")?.setAttribute("hidden", "");
   showMessage("authMessage", mode === "signup"
     ? "Renseignez vos informations pour créer votre compte."
@@ -54,7 +54,7 @@ document.querySelectorAll("[data-role-choice]").forEach(button => button.addEven
   $("authRole").value = button.dataset.roleChoice;
   $("espace-membre").hidden = false;
   setAuthMode(SIGNUPS_OPEN ? "signup" : "signin");
-  if (!SIGNUPS_OPEN) showMessage("authMessage", "Les inscriptions sont suspendues pendant la validation des formalités. Les membres existants peuvent se connecter.");
+  if (!SIGNUPS_OPEN) showMessage("authMessage", "Choisissez votre profil et créez votre compte AfriReach.");
   $("espace-membre").scrollIntoView({behavior:"smooth",block:"start"});
 }));
 $("backToRoles")?.addEventListener("click", () => {
@@ -269,10 +269,10 @@ async function renderAdvertiserDashboard(root) {
   (feePayments || []).forEach(f => { if (!feeStatus.has(f.campaign_id)) feeStatus.set(f.campaign_id,f.status); });
   const campaignHtml = (campaigns || []).map(c => {
     let action = '<button class="mini-button secondary" data-view-apps="' + c.id + '">Voir les candidatures</button>';
-    if (c.status === "draft") action += settings?.commercial_launch_enabled ? '<button class="mini-button" data-start-fee="' + c.id + '">Continuer</button>' : '<span class="status-pill">Phase pilote · lancement suspendu</span>';
+    if (c.status === "draft") action += settings?.commercial_launch_enabled ? '<button class="mini-button" data-start-fee="' + c.id + '">Continuer</button>' : '<span class="status-pill">En attente de paiement</span>';
     if (c.status === "pending_fee_payment") {
       const status = feeStatus.get(c.id);
-      if (!settings?.commercial_launch_enabled) action += '<span class="status-pill">Paiements suspendus pendant la phase pilote</span>';
+      if (!settings?.commercial_launch_enabled) action += '<span class="status-pill">Paiement manuel requis</span>';
       else if (status === "submitted") action += '<span class="status-pill">Vérification en cours</span>';
       else if (settings?.fee_payment_phone) {
         action += '<div class="fee-payment-box"><b>Étape suivante : frais de service</b>' +
