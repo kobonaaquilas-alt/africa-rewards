@@ -22,7 +22,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 const money = value => new Intl.NumberFormat("fr-FR", {maximumFractionDigits:0}).format(Number(value || 0)) + " XOF";
-let authMode = "signup";
+let authMode = "signin";
 let currentUser = null;
 let currentProfile = null;
 
