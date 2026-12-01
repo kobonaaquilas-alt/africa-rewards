@@ -32,3 +32,6 @@ body{background:#f7f8fc;color:var(--ar-ink)}
 
 /* Accès direct : un seul panneau utile, sans texte d'introduction superflu. */
 .member-intro{display:none!important}.member-layout{display:flex!important;justify-content:center!important;max-width:760px!important}.member-card,.member-dashboard{width:100%;max-width:680px}.member-section{padding-top:42px;padding-bottom:48px}
+
+/* Dashboard minimal et formulaires affichés à la demande. */
+.advertiser-actions{display:flex;justify-content:flex-start;margin:4px 0 20px}.advertiser-actions .btn{cursor:pointer}.campaign-form[hidden]{display:none!important}.campaign-form{max-width:720px}.member-dashboard{max-width:760px}.member-dashboard .member-summary span{color:#8290a4}
