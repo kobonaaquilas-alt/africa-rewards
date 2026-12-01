@@ -14,6 +14,7 @@ const SIGNUPS_OPEN = true;
 let authMode = "signin";
 let currentUser = null;
 let currentProfile = null;
+let selectedAccessRole = null;
 
 function showMessage(id, message, error = false) {
   const el = $(id);
@@ -51,7 +52,8 @@ function roleLabel(role) {
   return role === "advertiser" ? "annonceur" : role === "creator" ? "créateur" : "participant";
 }
 document.querySelectorAll("[data-role-choice]").forEach(button => button.addEventListener("click", () => {
-  $("authRole").value = button.dataset.roleChoice;
+  selectedAccessRole = button.dataset.roleChoice;
+  $("authRole").value = selectedAccessRole;
   $("espace-membre").hidden = false;
   setAuthMode(SIGNUPS_OPEN ? "signup" : "signin");
   if (!SIGNUPS_OPEN) showMessage("authMessage", "Choisissez votre profil et créez votre compte AfriReach.");
@@ -142,16 +144,18 @@ $("resendConfirmation")?.addEventListener("click", async () => {
   }
 });
 
-async function loadMemberArea() {
+async function loadMemberArea(expectedRole = selectedAccessRole) {
   if (!db) return;
   const {data:{user}} = await db.auth.getUser();
   currentUser = user;
   if (!user) {
+    document.querySelector(".role-home")?.removeAttribute("hidden");
     $("espace-membre").hidden = true;
     $("authCard").hidden = false;
     $("memberDashboard").hidden = true;
     return;
   }
+  document.querySelector(".role-home")?.setAttribute("hidden", "");
   $("espace-membre").hidden = false;
   const {data:profile, error} = await db.from("profiles").select("id,display_name,country,account_type,requested_account_type").eq("id", user.id).single();
   if (error) {
@@ -160,6 +164,17 @@ async function loadMemberArea() {
     $("memberDashboard").hidden = true;
     return;
   }
+  const {data:adminRecord} = await db.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (expectedRole && !adminRecord && profile.account_type !== expectedRole && profile.requested_account_type !== expectedRole) {
+    await db.auth.signOut();
+    $("espace-membre").hidden = false;
+    $("authCard").hidden = false;
+    $("memberDashboard").hidden = true;
+    document.querySelector(".role-home")?.removeAttribute("hidden");
+    showMessage("authMessage", "Ce compte ne correspond pas au profil choisi. Sélectionnez le bon profil pour vous connecter.", true);
+    return;
+  }
+  selectedAccessRole = profile.account_type || expectedRole;
   currentProfile = profile;
   $("authCard").hidden = true;
   $("memberDashboard").hidden = false;
@@ -520,6 +535,7 @@ $("signOutBtn")?.addEventListener("click", async () => {
   currentProfile = null;
   $("memberDashboard").hidden = true;
   $("espace-membre").hidden = true;
+  document.querySelector(".role-home")?.removeAttribute("hidden");
   $("authCard").hidden = false;
   setAuthMode(SIGNUPS_OPEN ? "signup" : "signin");
   document.querySelector(".role-home")?.scrollIntoView({behavior:"smooth",block:"start"});
@@ -532,6 +548,7 @@ if (db) {
     else {
       currentUser = null;
       currentProfile = null;
+      document.querySelector(".role-home")?.removeAttribute("hidden");
       if ($("memberDashboard")) $("memberDashboard").hidden = true;
       if ($("authCard")) $("authCard").hidden = false;
       if ($("espace-membre")) $("espace-membre").hidden = true;
