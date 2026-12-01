@@ -1,6 +1,6 @@
-const CACHE="afriareach-shell-v4";
+const CACHE="afriareach-shell-v5";
 const BASE=new URL(".",self.registration.scope);
-const ASSETS=["","index.html","styles.css","app.js","manifest.webmanifest","icon.svg","conditions.html","confidentialite.html"].map(path=>new URL(path,BASE).toString());
+const ASSETS=["","index.html","styles.css","simple.css","app.js","manifest.webmanifest","icon.svg","conditions.html","confidentialite.html"].map(path=>new URL(path,BASE).toString());
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
 self.addEventListener("fetch",event=>{
