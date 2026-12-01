@@ -1,0 +1,31 @@
+/* AfriReach — interface simplifiée */
+:root{--ar-blue:#3558df;--ar-ink:#17233a;--ar-muted:#718096}
+body{background:#f7f8fc;color:var(--ar-ink)}
+.simple-header{height:72px;padding:0 max(22px,calc((100% - 1120px)/2));background:#fff;border-bottom:1px solid #e9edf4}
+.simple-header nav{margin-left:auto}
+.simple-hero{background:linear-gradient(125deg,#101a2d,#1c2c4b);color:#fff;padding:76px 22px 82px}
+.simple-hero-inner{max-width:1060px;margin:auto}
+.simple-hero .eyebrow{color:#aebdff}
+.simple-hero h1{font:800 clamp(38px,6vw,62px)/1.1 Manrope,sans-serif;letter-spacing:-2px;margin:18px 0}
+.simple-hero h1 em{font-style:normal;color:#aebdff}
+.simple-hero p{max-width:570px;color:#c3ccdc;font-size:15px;line-height:1.7}
+.simple-shortcuts{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.simple-shortcuts a{display:flex;gap:28px;align-items:center;background:#fff;color:#253653;text-decoration:none;padding:14px 18px;border-radius:10px;font-size:13px;font-weight:700;min-width:150px}
+.simple-shortcuts a span{color:var(--ar-blue);font-size:18px}
+.member-section{padding:56px 0;background:#f7f8fc}
+.member-layout{max-width:1000px;grid-template-columns:.7fr 1fr;gap:42px;align-items:start}
+.member-intro h2{font-size:34px}
+.member-card,.member-dashboard{box-shadow:0 10px 32px #1b2b4a0a;border-radius:13px}
+.auth-tabs{grid-template-columns:1fr 1fr}
+#authForm{gap:8px}
+#authForm label:not(.legal-check){margin-top:7px}
+#authForm input,#authForm select{height:45px}
+.btn-primary{background:var(--ar-blue);box-shadow:none}
+.dashboard-head{align-items:center}
+.member-summary{margin:8px 0 15px}
+.subheading{margin:20px 0 9px}
+.campaign-form{background:#fff}
+.simple-footer{background:#fff;border-top:1px solid #e8edf4;padding:20px 0;color:#8290a4;font-size:11px}
+.simple-footer .section-wrap{display:flex;gap:22px;align-items:center}
+.simple-footer a{color:#64748b;text-decoration:none}
+@media(max-width:700px){.simple-hero{padding:55px 20px}.simple-shortcuts{display:grid;grid-template-columns:1fr}.simple-shortcuts a{justify-content:space-between}.member-layout{grid-template-columns:1fr;gap:22px}.member-intro{text-align:left}.member-intro p{margin-left:0}.member-points{justify-items:start}.simple-footer .section-wrap{flex-wrap:wrap}.simple-footer .section-wrap span{width:100%}}
