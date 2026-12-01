@@ -67,7 +67,7 @@ async function handleAuth(event) {
         email, password,
         options: {emailRedirectTo: new URL("./", window.location.href).toString(), data: {
           display_name: String(form.get("display_name") || "").trim(),
-          account_type: form.get("account_type") === "creator" ? "creator" : "participant",
+          account_type: ["creator","advertiser"].includes(form.get("account_type")) ? form.get("account_type") : "participant",
           legal_acceptance: $("authLegal").checked,
           age_confirmation: $("authAge").checked,
           country: String(form.get("country") || "Togo")
@@ -153,37 +153,36 @@ async function renderDashboard() {
 }
 
 async function renderParticipantDashboard(root) {
-  const [{data:campaigns,error:campaignError},{data:applications}] = await Promise.all([
-    db.from("campaigns").select("id,title,description,campaign_type,country,participant_reward,participant_slots,status").eq("status","active").order("created_at",{ascending:false}).limit(30),
-    db.from("campaign_applications").select("id,campaign_id,status,submission_note,proof_reference,applied_at").eq("participant_id",currentUser.id).order("applied_at",{ascending:false}).limit(30)
+  const isCreator = currentProfile.account_type === "creator";
+  const [{data:allCampaigns,error:campaignError},{data:applications}] = await Promise.all([
+    db.from("campaigns").select("id,title,description,campaign_type,country,participant_reward,participant_slots,status").eq("status","active").order("created_at",{ascending:false}).limit(50),
+    db.from("campaign_applications").select("id,campaign_id,status,proof_reference,applied_at").eq("participant_id",currentUser.id).order("applied_at",{ascending:false}).limit(30)
   ]);
+  const campaigns = (allCampaigns || []).filter(c => isCreator
+    ? c.campaign_type === "creator_collaboration"
+    : c.campaign_type !== "creator_collaboration");
   const applied = new Set((applications || []).map(a => a.campaign_id));
-  const campaignHtml = (campaigns || []).map(c =>
-    '<article class="member-item"><div><span class="member-type">' +
-    escapeHtml(c.campaign_type.replaceAll("_"," ")) + '</span><h4>' + escapeHtml(c.title) +
-    '</h4><p>' + escapeHtml(c.description) + '</p><small>' + escapeHtml(c.country) + ' · ' +
-    money(c.participant_reward) + ' · ' + c.participant_slots + ' places</small></div>' +
+  const campaignHtml = campaigns.map(c =>
+    '<article class="member-item"><div><h4>' + escapeHtml(c.title) +
+    '</h4><p>' + escapeHtml(c.description) + '</p><small>' + escapeHtml(c.country) +
+    ' · Récompense : ' + money(c.participant_reward) + '</small></div>' +
     '<button class="mini-button" data-apply="' + c.id + '"' +
     (applied.has(c.id) ? ' disabled' : '') + '>' +
-    (applied.has(c.id) ? 'Déjà inscrit' : 'Participer') + '</button></article>'
+    (applied.has(c.id) ? 'Déjà inscrit' : 'Voir / participer') + '</button></article>'
   ).join("");
   const applicationHtml = (applications || []).map(a => {
     const action = a.status === "accepted"
       ? '<label class="upload-proof">Envoyer ma preuve<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-proof="' + a.id + '"></label>'
       : '<span class="status-pill">' + escapeHtml(a.status) + '</span>';
-    return '<article class="member-item compact"><div><b>Candidature</b><small>Statut : ' +
-      escapeHtml(a.status) + '</small></div>' + action + '</article>';
+    return '<article class="member-item compact"><div><b>Ma candidature</b></div>' + action + '</article>';
   }).join("");
   root.innerHTML =
-    '<div class="member-summary"><b>Campagnes disponibles</b><span>' + ((campaigns || []).length) + ' campagne(s) active(s)</span></div>' +
-    '<div class="member-list">' + (campaignError ? '<p class="empty-state">Impossible de charger les campagnes.</p>' : campaignHtml || '<p class="empty-state">Aucune campagne active pour le moment. Revenez bientôt.</p>') + '</div>' +
-    '<h4 class="subheading">Mes candidatures</h4><div class="member-list">' + (applicationHtml || '<p class="empty-state">Vous n\'avez pas encore candidaté.</p>') + '</div>' +
-    '<h4 class="subheading">Mes paiements</h4><div id="myPayouts" class="member-list"><p class="empty-state">Chargement…</p></div>';
+    '<div class="member-summary"><b>' + (isCreator ? 'Collaborations disponibles' : 'Missions disponibles') + '</b><span>' + campaigns.length + '</span></div>' +
+    '<div class="member-list">' + (campaignError ? '<p class="empty-state">Impossible de charger les missions.</p>' : campaignHtml || '<p class="empty-state">Aucune mission disponible pour le moment.</p>') + '</div>' +
+    (applicationHtml ? '<h4 class="subheading">Mes activités</h4><div class="member-list">' + applicationHtml + '</div>' : '');
   root.querySelectorAll("[data-apply]").forEach(button => button.addEventListener("click", () => applyToCampaign(button.dataset.apply, button)));
   root.querySelectorAll("[data-proof]").forEach(input => input.addEventListener("change", () => uploadApplicationProof(input.dataset.proof, input.files?.[0])));
-  await loadParticipantPayouts();
 }
-
 async function applyToCampaign(campaignId, button) {
   button.disabled = true;
   const {error} = await db.from("campaign_applications").insert({campaign_id:campaignId,participant_id:currentUser.id,status:"applied"});
@@ -233,63 +232,62 @@ async function updatePayout(id, changes) {
 }
 
 async function renderAdvertiserDashboard(root) {
-  const [{data:campaigns,error},{data:payouts},{data:settings},{data:feePayments}] = await Promise.all([
+  const [{data:campaigns,error},{data:settings},{data:feePayments}] = await Promise.all([
     db.from("campaigns").select("*").eq("advertiser_id",currentUser.id).order("created_at",{ascending:false}),
-    db.from("participant_payouts").select("id,amount,status,created_at").eq("advertiser_id",currentUser.id).order("created_at",{ascending:false}).limit(30),
     db.from("platform_settings").select("fee_payment_phone,fee_payment_operator,fee_instructions").eq("id",true).maybeSingle(),
     db.from("platform_fee_payments").select("campaign_id,status,created_at").eq("advertiser_id",currentUser.id).order("created_at",{ascending:false})
   ]);
   const feeStatus = new Map();
   (feePayments || []).forEach(f => { if (!feeStatus.has(f.campaign_id)) feeStatus.set(f.campaign_id,f.status); });
   const campaignHtml = (campaigns || []).map(c => {
-    let action = '<button class="mini-button" data-view-apps="' + c.id + '">Candidatures</button>';
-    if (c.status === "draft") action += '<button class="mini-button secondary" data-start-fee="' + c.id + '">Préparer le paiement des frais</button>';
+    let action = '<button class="mini-button secondary" data-view-apps="' + c.id + '">Voir les candidatures</button>';
+    if (c.status === "draft") action += '<button class="mini-button" data-start-fee="' + c.id + '">Continuer</button>';
     if (c.status === "pending_fee_payment") {
       const status = feeStatus.get(c.id);
-      if (status === "submitted") action += '<span class="status-pill">Preuve en vérification</span>';
+      if (status === "submitted") action += '<span class="status-pill">Vérification en cours</span>';
       else if (settings?.fee_payment_phone) {
-        action += '<div class="fee-payment-box"><b>Transfert des frais : ' + escapeHtml(settings.fee_payment_operator || "Transfert mobile") + '</b>' +
-          '<p>Numéro : <strong>' + escapeHtml(settings.fee_payment_phone) + '</strong></p>' +
+        action += '<div class="fee-payment-box"><b>Étape suivante : frais de service</b>' +
+          '<p>' + escapeHtml(settings.fee_payment_operator || "Transfert mobile") + ' : <strong>' + escapeHtml(settings.fee_payment_phone) + '</strong></p>' +
           '<p>' + escapeHtml(settings.fee_instructions || "Effectuez le transfert puis joignez la preuve.") + '</p>' +
-          '<form data-fee-form="' + c.id + '" class="fee-proof-form"><input name="sender_reference" placeholder="Référence du transfert (facultatif)" maxlength="120"><input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="mini-button" type="submit">Envoyer la preuve</button></form></div>';
-      } else action += '<span class="empty-state">Les coordonnées de paiement AfriReach ne sont pas encore configurées. Contactez l’administration.</span>';
+          '<form data-fee-form="' + c.id + '" class="fee-proof-form"><input name="sender_reference" placeholder="Référence (facultatif)" maxlength="120"><input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="mini-button" type="submit">Envoyer la preuve</button></form></div>';
+      } else action += '<span class="empty-state">Coordonnées de paiement indisponibles. Contactez le support.</span>';
     }
     return '<article class="member-item"><div><span class="status-pill">' + escapeHtml(c.status) +
-      '</span><h4>' + escapeHtml(c.title) + '</h4><small>Budget participants : ' +
-      money(c.participant_budget) + ' · Frais AfriReach : ' + money(c.service_fee) +
+      '</span><h4>' + escapeHtml(c.title) + '</h4><small>Budget : ' +
+      money(c.participant_budget) + ' · Frais : ' + money(c.service_fee) +
       '</small><div class="campaign-actions">' + action + '</div></div></article>';
   }).join("");
-  const payoutHtml = (payouts || []).map(p =>
-    '<article class="member-item compact"><div><b>' + money(p.amount) + '</b><small>' +
-    escapeHtml(p.status) + '</small></div>' +
-    (p.status === "awaiting_advertiser_payment"
-      ? '<form class="payout-proof-form" data-payout-proof="' + p.id + '"><input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required><button class="mini-button" type="submit">Preuve + marquer payé</button></form>'
-      : '<span class="status-pill">' + escapeHtml(p.status) + '</span>') + '</article>'
-  ).join("");
   root.innerHTML =
-    '<div class="member-summary"><b>Mes campagnes</b><span>' + ((campaigns || []).length) + ' campagne(s)</span></div>' +
-    '<form id="campaignForm" class="campaign-form">' +
-    '<h4>Créer une campagne (brouillon)</h4>' +
-    '<label>Titre<input name="title" required minlength="5" maxlength="120" placeholder="Ex. Découverte d\'un nouveau service"></label>' +
-    '<label>Description<textarea name="description" required minlength="20" maxlength="3000" placeholder="Décrivez la mission, les critères et les preuves attendues"></textarea></label>' +
-    '<div class="form-row"><label>Type<select name="campaign_type"><option value="ad_discovery">Découverte publicitaire</option><option value="survey">Sondage</option><option value="product_test">Test produit</option><option value="creator_collaboration">Collaboration créateur</option></select></label>' +
-    '<label>Canal<select name="channel" required><option value="AfriReach">AfriReach</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="YouTube">YouTube</option><option value="WhatsApp">WhatsApp</option><option value="Other">Autre</option></select></label></div>' +
+    '<div class="advertiser-actions"><button id="showCampaignForm" class="btn btn-primary" type="button">+ Créer une campagne</button></div>' +
+    '<form id="campaignForm" class="campaign-form" hidden>' +
+    '<h4>Nouvelle campagne</h4>' +
+    '<label>Nom de la campagne<input name="title" required minlength="5" maxlength="120" placeholder="Ex. Présentation de mon produit"></label>' +
+    '<label>Que souhaitez-vous proposer ?<textarea name="description" required minlength="20" maxlength="3000" placeholder="Expliquez simplement la mission et ce que le participant doit faire."></textarea></label>' +
+    '<div class="form-row"><label>Type de campagne<select name="campaign_type"><option value="ad_discovery">Découverte publicitaire</option><option value="survey">Sondage</option><option value="product_test">Test de produit</option><option value="creator_collaboration">Collaboration avec un créateur</option></select></label>' +
+    '<label>Plateforme<select name="channel" required><option value="AfriReach">AfriReach</option><option value="TikTok">TikTok</option><option value="Instagram">Instagram</option><option value="Facebook">Facebook</option><option value="YouTube">YouTube</option><option value="WhatsApp">WhatsApp</option><option value="Other">Autre</option></select></label></div>' +
     '<label>Pays<input name="country" value="' + escapeHtml(currentProfile.country || "Togo") + '" required></label>' +
-    '<label>Objectif<input name="objective" required maxlength="500" placeholder="Résultat recherché"></label>' +
-    '<div class="form-row"><label>Récompense / participant (XOF)<input name="participant_reward" type="number" min="1" step="1" required></label><label>Nombre de places<input name="participant_slots" type="number" min="1" max="100000" step="1" required></label></div>' +
-    '<label class="check-line"><input name="rules_acknowledged" type="checkbox" required> Je confirme que cette campagne ne manipule pas artificiellement les statistiques des réseaux sociaux.</label>' +
-    '<button class="mini-button" type="submit">Enregistrer le brouillon</button>' +
-    '<small>Frais de service : 10 % du budget participants, minimum 100 XOF. Calculés automatiquement par la base. Aucune campagne ne sera publiée avant vérification.</small></form>' +
-    '<div class="member-list">' + (error ? '<p class="empty-state">Impossible de charger vos campagnes.</p>' : campaignHtml || '<p class="empty-state">Vous n\'avez pas encore créé de campagne.</p>') + '</div>' +
-    '<div id="campaignApplications"></div><h4 class="subheading">Paiements directs aux participants</h4>' +
-    '<div class="member-list">' + (payoutHtml || '<p class="empty-state">Aucun paiement à effectuer.</p>') + '</div>';
+    '<label>Objectif de la campagne<input name="objective" required maxlength="500" placeholder="Quel résultat attendez-vous ?"></label>' +
+    '<div class="form-row"><label>Récompense par participant (XOF)<input name="participant_reward" type="number" min="1" step="1" required></label><label>Nombre de participants<input name="participant_slots" type="number" min="1" max="100000" step="1" required></label></div>' +
+    '<label class="check-line"><input name="rules_acknowledged" type="checkbox" required> Je confirme que la campagne ne demande pas de faux likes, vues ou abonnements.</label>' +
+    '<div class="inline-actions"><button class="mini-button" type="submit">Enregistrer</button><button class="mini-button secondary" id="cancelCampaignForm" type="button">Annuler</button></div>' +
+    '<small>Votre campagne sera d’abord enregistrée en brouillon. Les étapes suivantes s’afficheront ensuite.</small></form>' +
+    '<h4 class="subheading">Mes campagnes</h4><div class="member-list">' +
+    (error ? '<p class="empty-state">Impossible de charger vos campagnes.</p>' : campaignHtml || '<p class="empty-state">Aucune campagne créée.</p>') +
+    '</div><div id="campaignApplications"></div>';
+  $("showCampaignForm")?.addEventListener("click", () => {
+    $("campaignForm").hidden = false;
+    $("showCampaignForm").hidden = true;
+    $("campaignForm").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("cancelCampaignForm")?.addEventListener("click", () => {
+    $("campaignForm").hidden = true;
+    $("showCampaignForm").hidden = false;
+  });
   $("campaignForm")?.addEventListener("submit", createCampaign);
-  root.querySelectorAll("[data-payout-proof]").forEach(form => form.addEventListener("submit", e => submitPayoutProof(e,form.dataset.payoutProof)));
   root.querySelectorAll("[data-view-apps]").forEach(b => b.addEventListener("click", () => loadCampaignApplications(b.dataset.viewApps)));
   root.querySelectorAll("[data-start-fee]").forEach(b => b.addEventListener("click", () => startFeePayment(b.dataset.startFee)));
   root.querySelectorAll("[data-fee-form]").forEach(form => form.addEventListener("submit", e => submitFeePayment(e,form.dataset.feeForm)));
 }
-
 async function startFeePayment(campaignId) {
   const {error} = await db.from("campaigns").update({status:"pending_fee_payment"}).eq("id",campaignId);
   if (error) showMessage("dashboardMessage",error.message,true);
