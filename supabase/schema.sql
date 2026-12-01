@@ -984,3 +984,58 @@ revoke all privileges on all tables in schema public from anon;
 revoke delete, truncate, references, trigger on all tables in schema public from authenticated;
 alter default privileges in schema public revoke all on tables from anon;
 alter default privileges in schema public revoke delete, truncate, references, trigger on tables from authenticated;
+
+
+-- Commercial launch remains closed until the operator completes legal and security clearance.
+alter table public.platform_settings
+  add column if not exists commercial_launch_enabled boolean not null default false;
+
+create or replace function private.set_campaign_service_fee()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if tg_op='INSERT' then
+    new.status:='draft';
+    new.service_fee:=greatest(100::numeric,ceil((new.participant_reward*new.participant_slots)*0.10));
+    return new;
+  end if;
+  if new.participant_reward is distinct from old.participant_reward or new.participant_slots is distinct from old.participant_slots then
+    if old.status<>'draft' then raise exception 'Campaign budget and reward are locked after draft'; end if;
+    new.service_fee:=greatest(100::numeric,ceil((new.participant_reward*new.participant_slots)*0.10));
+  end if;
+  if new.status in ('pending_fee_payment','pending_review','active')
+    and not coalesce((select commercial_launch_enabled from public.platform_settings where id=true),false) then
+    raise exception 'Commercial launch is disabled until legal and security checks are completed';
+  end if;
+  if new.status='pending_review' and old.status is distinct from 'pending_review'
+    and not exists (select 1 from public.platform_fee_payments fp where fp.campaign_id=new.id and fp.status='approved') then
+    raise exception 'An approved service-fee payment is required before review';
+  end if;
+  if new.status='active' and old.status is distinct from 'active' then
+    if old.status not in ('pending_review','paused')
+      or not exists (select 1 from public.platform_fee_payments fp where fp.campaign_id=new.id and fp.status='approved') then
+      raise exception 'Only a reviewed campaign with approved service fees can be activated';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop policy if exists "fee_payments_insert_owner" on public.platform_fee_payments;
+create policy "fee_payments_insert_owner" on public.platform_fee_payments
+for insert to authenticated
+with check (
+  advertiser_id=(select auth.uid()) and status='submitted' and proof_reference is not null
+  and coalesce((select commercial_launch_enabled from public.platform_settings where id=true),false)
+  and exists (select 1 from public.campaigns c where c.id=platform_fee_payments.campaign_id
+    and c.advertiser_id=(select auth.uid()) and c.status='pending_fee_payment'
+    and c.service_fee=platform_fee_payments.amount)
+  and not exists (select 1 from public.platform_fee_payments fp where fp.campaign_id=platform_fee_payments.campaign_id
+    and fp.status in ('submitted','approved'))
+  and exists (select 1 from storage.objects o where o.bucket_id='afriareach-proofs'
+    and o.name=platform_fee_payments.proof_reference and (storage.foldername(o.name))[1]='fees'
+    and (storage.foldername(o.name))[2]=platform_fee_payments.campaign_id::text
+    and (storage.foldername(o.name))[3]=(select auth.uid())::text)
+);
