@@ -6,7 +6,7 @@ Ce guide concerne exclusivement le projet Supabase AfriReach (jdzseeodhdzbqvvubt
 - Projet Supabase dédié, région eu-west-1.
 - 8 tables métier et de paramétrage, avec RLS activé.
 - Création automatique du profil après inscription.
-- Rôles publics limités à participant et creator ; rôle annonceur attribué après vérification.
+- Le rôle demandé est enregistré à l'inscription ; l'accès annonceur reste attribué par l'administration après vérification.
 - Bucket privé afriareach-proofs pour les preuves (5 Mo max, JPEG/PNG/WEBP/PDF).
 - Soumission de preuve de frais et validation par administrateur.
 - Preuves privées pour les missions et transferts annonceur-participant ; confirmation ou contestation par le participant.
@@ -32,8 +32,8 @@ Le frontend utilise une clé publishable conçue pour le navigateur. Ne jamais p
 Ces coordonnées permettent un processus manuel avec preuve et validation administrative ; elles ne signifient pas qu'une API ou une intégration de paiement TMoney/Flooz est active.
 
 ## Rôles
-- Les rôles publics sont participant et creator.
-- Le rôle annonceur doit être attribué après vérification du porteur de campagne par l'administration.
+- Les profils enregistrent le rôle demandé (participant, créateur ou annonceur).
+- Un compte demandant le rôle annonceur reste participant jusqu'à sa validation manuelle par l'administration.
 - L'accès administrateur est géré dans public.platform_admins, jamais depuis des métadonnées modifiables par le navigateur.
 
 Après vérification d'un annonceur, l'administrateur peut utiliser « Activer annonceur » dans la section Comptes annonceurs. En secours :
@@ -58,3 +58,10 @@ Avant toute campagne réelle :
 4. Tester les permissions RLS, les téléversements privés, l'accès aux preuves et toutes les transitions de statut.
 5. Vérifier que chaque mission respecte les règles des plateformes tierces : aucune incitation artificielle aux vues, likes, commentaires, abonnements ou abonnés.
 6. N'accepter aucun fonds et ne pas lancer de campagnes commerciales tant que ces contrôles ne sont pas terminés.
+
+## Durcissement technique du 1er décembre 2026
+- La demande de rôle annonceur est conservée séparément du rôle actif ; elle est visible dans l'administration.
+- Les privilèges de table dangereux ou inutiles (TRUNCATE, DELETE, REFERENCES, TRIGGER) sont retirés des rôles publics ; le rôle anon ne reçoit plus de droits sur les tables métier.
+- Le participant dispose désormais d'un historique des paiements et des actions de confirmation/contestation dans son espace.
+- Vérification Supabase : RLS activé sur les tables métier ; bucket de preuves privé ; aucune Edge Function de paiement automatisé n'est déployée.
+- Alerte restante : la protection des mots de passe compromis est désactivée dans Supabase Auth. L'activer dans les paramètres Auth avant toute ouverture commerciale.
