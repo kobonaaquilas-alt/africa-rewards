@@ -11,6 +11,7 @@ create table if not exists public.profiles (
   display_name text not null check (char_length(display_name) between 2 and 90),
   country text not null default 'Togo',
   account_type text not null check (account_type in ('advertiser','creator','participant')),
+  requested_account_type text not null default 'participant' check (requested_account_type in ('advertiser','creator','participant')),
   phone_number text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -631,20 +632,27 @@ begin
 end;
 $$;
 
--- Auth signup creates a restricted participant/creator profile automatically.
+-- Signup stores the requested role; advertiser access remains subject to admin approval.
 create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
 security definer
 set search_path = ''
 as $$
-declare chosen_name text; chosen_type text;
+declare chosen_name text; chosen_type text; requested_type text;
 begin
+  if new.raw_user_meta_data ->> 'legal_acceptance' is distinct from 'true' then
+    raise exception 'You must accept AfriReach terms and privacy policy before creating an account';
+  end if;
+  if new.raw_user_meta_data ->> 'age_confirmation' is distinct from 'true' then
+    raise exception 'AfriReach accounts are restricted to adults aged 18 or older';
+  end if;
   chosen_name := left(coalesce(nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''), split_part(coalesce(new.email, 'membre'), '@', 1)), 90);
   if char_length(chosen_name) < 2 then chosen_name := 'Membre'; end if;
-  chosen_type := case when new.raw_user_meta_data ->> 'account_type' = 'creator' then 'creator' else 'participant' end;
-  insert into public.profiles (id, display_name, country, account_type)
-  values (new.id, chosen_name, coalesce(nullif(btrim(new.raw_user_meta_data ->> 'country'), ''), 'Togo'), chosen_type);
+  requested_type := case when new.raw_user_meta_data ->> 'account_type' in ('creator','advertiser') then new.raw_user_meta_data ->> 'account_type' else 'participant' end;
+  chosen_type := case when requested_type='creator' then 'creator' else 'participant' end;
+  insert into public.profiles (id, display_name, country, account_type, requested_account_type, terms_accepted_at, privacy_accepted_at, terms_version, privacy_version, age_confirmed_at)
+  values (new.id, chosen_name, coalesce(nullif(btrim(new.raw_user_meta_data ->> 'country'), ''), 'Togo'), chosen_type, requested_type, now(), now(), '2026-11-26', '2026-11-26', now());
   return new;
 end;
 $$;
@@ -969,3 +977,10 @@ alter table public.participant_payouts add constraint payouts_amount_whole_xof c
 
 alter table public.campaigns drop constraint if exists campaigns_rules_acknowledged_check;
 alter table public.campaigns add constraint campaigns_rules_acknowledged_check check (rules_acknowledged = true);
+
+
+-- Production hardening: RLS remains the row-level control; remove table-level bypass privileges.
+revoke all privileges on all tables in schema public from anon;
+revoke delete, truncate, references, trigger on all tables in schema public from authenticated;
+alter default privileges in schema public revoke all on tables from anon;
+alter default privileges in schema public revoke delete, truncate, references, trigger on tables from authenticated;
