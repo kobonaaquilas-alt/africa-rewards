@@ -3,18 +3,6 @@ const SUPABASE_URL = "https://jdzseeodhdzbqvvubtnw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_Rl-SRvW-5gH5T61xuGLg1w_lwD6qRxd";
 const db = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-const menuToggle = document.getElementById("menuToggle");
-const nav = document.getElementById("mainNav");
-menuToggle?.addEventListener("click", () => {
-  const open = nav.classList.toggle("open");
-  menuToggle.setAttribute("aria-expanded", String(open));
-  menuToggle.textContent = open ? "×" : "☰";
-});
-nav?.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
-  nav.classList.remove("open");
-  menuToggle?.setAttribute("aria-expanded", "false");
-  if (menuToggle) menuToggle.textContent = "☰";
-}));
 document.getElementById("year").textContent = new Date().getFullYear();
 
 const $ = id => document.getElementById(id);
@@ -36,7 +24,6 @@ function showMessage(id, message, error = false) {
 
 function setAuthMode(mode) {
   authMode = mode;
-  document.querySelectorAll(".auth-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.mode === mode));
   $("signupFields").hidden = mode !== "signup";
   $("authName").required = mode === "signup";
   $("authRole").required = mode === "signup";
@@ -45,12 +32,39 @@ function setAuthMode(mode) {
   $("authAge").required = mode === "signup";
   $("authPassword").autocomplete = mode === "signup" ? "new-password" : "current-password";
   $("authSubmit").innerHTML = mode === "signup" ? 'Créer mon compte <span>→</span>' : 'Me connecter <span>→</span>';
+  $("selectedRoleTitle").textContent = mode === "signup"
+    ? "Créer mon compte " + roleLabel($("authRole").value)
+    : "Connexion";
+  $("authSwitch").innerHTML = mode === "signup"
+    ? 'Vous avez déjà un compte ? <button type="button" data-auth-switch="signin">Se connecter</button>'
+    : 'Vous n’avez pas encore de compte ? <button type="button" data-auth-switch="roles">Choisir un profil</button>';
   $("resendConfirmation")?.setAttribute("hidden", "");
   showMessage("authMessage", mode === "signup"
-    ? "Créez votre compte participant ou créateur."
+    ? "Renseignez vos informations pour créer votre compte."
     : "Connectez-vous à votre espace AfriReach.");
 }
-document.querySelectorAll(".auth-tab").forEach(tab => tab.addEventListener("click", () => setAuthMode(tab.dataset.mode)));
+function roleLabel(role) {
+  return role === "advertiser" ? "annonceur" : role === "creator" ? "créateur" : "participant";
+}
+document.querySelectorAll("[data-role-choice]").forEach(button => button.addEventListener("click", () => {
+  $("authRole").value = button.dataset.roleChoice;
+  $("espace-membre").hidden = false;
+  setAuthMode("signup");
+  $("espace-membre").scrollIntoView({behavior:"smooth",block:"start"});
+}));
+$("backToRoles")?.addEventListener("click", () => {
+  $("espace-membre").hidden = true;
+  document.querySelector(".role-home")?.scrollIntoView({behavior:"smooth",block:"start"});
+});
+$("authSwitch")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-auth-switch]");
+  if (!button) return;
+  if (button.dataset.authSwitch === "signin") setAuthMode("signin");
+  else {
+    $("espace-membre").hidden = true;
+    document.querySelector(".role-home")?.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+});
 
 async function handleAuth(event) {
   event.preventDefault();
