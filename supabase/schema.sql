@@ -1039,3 +1039,35 @@ with check (
     and (storage.foldername(o.name))[2]=platform_fee_payments.campaign_id::text
     and (storage.foldername(o.name))[3]=(select auth.uid())::text)
 );
+
+
+-- New registrations stay disabled until applicable data-protection formalities are confirmed.
+alter table public.platform_settings
+  add column if not exists signups_enabled boolean not null default false;
+
+create or replace function private.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare chosen_name text; chosen_type text; requested_type text;
+begin
+  if not coalesce((select signups_enabled from public.platform_settings where id=true),false) then
+    raise exception 'AfriReach registrations are temporarily closed pending compliance clearance';
+  end if;
+  if new.raw_user_meta_data ->> 'legal_acceptance' is distinct from 'true' then
+    raise exception 'You must accept AfriReach terms and privacy policy before creating an account';
+  end if;
+  if new.raw_user_meta_data ->> 'age_confirmation' is distinct from 'true' then
+    raise exception 'AfriReach accounts are restricted to adults aged 18 or older';
+  end if;
+  chosen_name := left(coalesce(nullif(btrim(new.raw_user_meta_data ->> 'display_name'), ''), split_part(coalesce(new.email, 'membre'), '@', 1)), 90);
+  if char_length(chosen_name) < 2 then chosen_name := 'Membre'; end if;
+  requested_type := case when new.raw_user_meta_data ->> 'account_type' in ('creator','advertiser') then new.raw_user_meta_data ->> 'account_type' else 'participant' end;
+  chosen_type := case when requested_type='creator' then 'creator' else 'participant' end;
+  insert into public.profiles (id,display_name,country,account_type,requested_account_type,terms_accepted_at,privacy_accepted_at,terms_version,privacy_version,age_confirmed_at)
+  values (new.id,chosen_name,coalesce(nullif(btrim(new.raw_user_meta_data ->> 'country'), ''),'Togo'),chosen_type,requested_type,now(),now(),'2026-12-01','2026-12-01',now());
+  return new;
+end;
+$$;
