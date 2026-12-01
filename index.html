@@ -2,29 +2,30 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827">
-<meta name="description" content="AfriReach : campagnes, missions et collaborations.">
-<title>AfriReach — Espace de travail</title>
+<meta name="theme-color" content="#071525">
+<meta name="description" content="AfriReach — la plateforme qui connecte marques, créateurs et talents.">
+<title>AfriReach — Connecter les opportunités</title>
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./simple.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
 <header class="site-header simple-header">
-<a class="brand" href="#accueil"><span class="brand-mark">A</span><span>Afri<span>Reach</span></span></a>
+<a class="brand" href="#accueil" aria-label="AfriReach accueil"><span class="brand-mark">A</span><span>Afri<span>Reach</span></span></a>
 </header>
 <main id="accueil">
 <section class="simple-hero role-home">
 <div class="simple-hero-inner">
-<div class="eyebrow">AFRIREACH</div>
-<h1>Que souhaitez-vous<br><em>faire aujourd'hui ?</em></h1>
-<p>Choisissez votre espace pour commencer.</p>
+<div class="eyebrow"><span class="live-dot"></span> L'ÉCOSYSTÈME DES OPPORTUNITÉS</div>
+<h1>Les bonnes connexions.<br><em>De nouvelles possibilités.</em></h1>
+<p>Un espace. Trois façons d'avancer.</p>
 <div class="role-choices">
-<button type="button" class="role-choice" data-role-choice="advertiser"><span class="role-icon">↗</span><strong>Annonceur</strong><small>Je veux lancer une campagne</small></button>
-<button type="button" class="role-choice" data-role-choice="creator"><span class="role-icon">✦</span><strong>Créateur</strong><small>Je veux des collaborations</small></button>
-<button type="button" class="role-choice" data-role-choice="participant"><span class="role-icon">✓</span><strong>Participant</strong><small>Je veux participer aux missions</small></button>
+<button type="button" class="role-choice role-advertiser" data-role-choice="advertiser"><span class="role-topline"><span class="role-icon">↗</span><span class="role-number">01</span></span><strong>Annonceur</strong><small>Développez votre visibilité et vos campagnes.</small><span class="role-action">Accéder <b>↗</b></span></button>
+<button type="button" class="role-choice role-creator" data-role-choice="creator"><span class="role-topline"><span class="role-icon">✳</span><span class="role-number">02</span></span><strong>Créateur</strong><small>Développez votre activité et vos collaborations.</small><span class="role-action">Accéder <b>↗</b></span></button>
+<button type="button" class="role-choice role-participant" data-role-choice="participant"><span class="role-topline"><span class="role-icon">✓</span><span class="role-number">03</span></span><strong>Participant</strong><small>Découvrez des missions et prenez part aux projets.</small><span class="role-action">Accéder <b>↗</b></span></button>
 </div>
+<div class="hero-footnote"><span>AFRIREACH</span><span>CONNECTER · CRÉER · AVANCER</span></div>
 </div>
 </section>
 <section class="member-section" id="espace-membre" hidden>
@@ -35,7 +36,7 @@
 <p>Choisissez simplement votre profil à l'inscription. Si vous avez déjà un compte, connectez-vous.</p>
 </div>
 <div class="member-card" id="authCard">
-<div class="auth-form-heading"><button type="button" id="backToRoles" class="text-back">← Changer de profil</button><h3 id="selectedRoleTitle">Créer mon compte</h3></div>
+<div class="auth-form-heading"><button type="button" id="backToRoles" class="text-back">← Retour aux profils</button><h3 id="selectedRoleTitle">Créer mon compte</h3></div>
 <form id="authForm">
 <div id="signupFields" hidden>
 <label for="authName">Nom complet</label><input id="authName" name="display_name" minlength="2" maxlength="90" autocomplete="name" placeholder="Votre nom">
